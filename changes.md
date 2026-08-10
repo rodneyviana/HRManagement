@@ -1,5 +1,31 @@
 # Changes
 
+## lab-6-final
+
+This version removes redundant work from time-entry retrieval and pins the previously unprotected behavioral contract of `TimeTrackingService.GetTimeEntries` with tests.
+
+Files added:
+
+- HRManagement.UnitTests/Services/TimeEntryRetrievalContractTests.cs — four tests pinning the observable contract of `GetTimeEntries`: eager-snapshot isolation, source ordering, exact-match filtering, and shallow-copy reference identity.
+
+Files modified:
+
+- Services/TimeTrackingService.cs — `GetTimeEntries` reduced from sixteen lines to a single `timeEntries.Where(entry => entry.EmployeeId == employeeId).ToList()`; extracted a private `GetFilePath()` helper used by both `LoadTimeEntriesFromFile` and `SaveTimeEntriesToFile`.
+- changes.md — this entry.
+
+Notes:
+
+- The redundancy: `GetTimeEntries` built a `result` list by looping `timeEntries` and adding matches, then allocated a second list `finalResult` and copied `result` into it element-by-element with no transformation, and returned the second list. The entire second pass and its allocation were dead work. Both lists also started at capacity zero and grew by repeated reallocation.
+- Three behaviors had to be preserved exactly and constrained the refactor. Ordering is source order — no sort exists in the method, and `Where` preserves it. Filtering is exact `EmployeeId` equality with no null or date predicates. The result shape is an eagerly materialized snapshot typed `IEnumerable<TimeEntry>`, which is why `ToList()` is mandatory rather than cosmetic.
+- The `ToList()` is the load-bearing part of the change. Returning the deferred `Where(...)` directly would compile, satisfy the signature, and read as a cleaner "simplification", but would silently convert the result from a snapshot into a live view over the service's internal list — a later `AddTimeEntry` would retroactively alter a sequence a caller already received, and every re-enumeration would re-filter.
+- That risk was confirmed rather than assumed. Temporarily removing `.ToList()` and re-running the suite left all 45 pre-existing tests green; only the new `GetTimeEntries_ResultIsSnapshot_UnaffectedByLaterAdd` failed, expecting one entry and observing two. Eager materialization was therefore entirely unprotected before this lab. The existing `TimeTrackingService_*` tests all call `.ToList()` on the result immediately, which masks deferred execution by construction.
+- The other three new tests pin invariants that were likewise unasserted: insertion order is checked with deliberately non-monotonic dates (March, January, February) so that any future sort would fail rather than coincidentally pass; filtering is checked with interleaved employee ids plus the empty-result case; and `ReferenceEquals` pins the copy as shallow, since callers receive the service's own `TimeEntry` instances and mutating one through the returned sequence is visible to the service.
+- The new tests reuse the `RunInTempDataDirectory` helper pattern established in `NullPayloadValidationTests`, redirecting the current directory so the file-backed constructor loads an isolated `Data/timeEntries.json`.
+- No existing test was modified. That was the acceptance criterion for the refactor: the 45 pre-existing tests passing untouched is the evidence that ordering, filtering, and result shape are unchanged.
+- A stale-build trap surfaced during verification and is worth recording. The test runner's "Building Test Projects" step rebuilds only the test project, so the first full-suite run after editing `Services/TimeTrackingService.cs` executed the new tests against a stale `HRManagement` assembly and reported a phantom failure. An explicit full-solution build cleared it. Phantom failures after main-project edits should be re-checked with a full build before being treated as real.
+- Left deliberately out of scope: `EmployeeService.GetEmployees()` returns the live internal list, the opposite of `TimeTrackingService.GetTimeEntries`, and the pre-existing test `GetEmployees_ModifyingReturnedList_ReflectsInService` documents that behavior. The inconsistency between the two services predates this lab and changing it would alter `EmployeeService` semantics, which this lab does not touch.
+- Verified before committing: `HRManagement.sln` builds clean, and all 49 tests pass (`Failed: 0, Passed: 49, Skipped: 0`) — the 45 pre-existing tests plus 4 new ones.
+
 ## lab-5-final
 
 This version resolves every nullability warning in the `HRManagement` project by correcting the declared contracts, and validates the JSON payloads that previously produced null collections.
