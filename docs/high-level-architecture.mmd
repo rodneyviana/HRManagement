@@ -1,0 +1,47 @@
+flowchart LR
+	User[Browser user]
+	ApiClient[API client]
+
+	subgraph Web[ASP.NET Core web application]
+		Pipeline[HTTP request pipeline]
+		Razor[Razor Pages UI]
+		Controllers[Attribute-routed API controllers]
+
+		subgraph SingletonServices[Singleton services]
+			EmployeeService[EmployeeService]
+			PayrollService[PayrollService]
+			TimeTrackingService[TimeTrackingService]
+		end
+
+		subgraph Models[Models]
+			Employee[Employee]
+			Payroll[Payroll]
+			TimeEntry[TimeEntry]
+		end
+	end
+
+	EmployeesJson[(Data/employees.json)]
+	TimeEntriesJson[(Data/timeEntries.json)]
+
+	User --> Pipeline
+	Pipeline -->|MapRazorPages| Razor
+	ApiClient -. expected API request .-> Pipeline
+	Pipeline -. no MapControllers call .-> Controllers
+
+	Razor --> EmployeeService
+	Razor --> PayrollService
+	Razor --> TimeTrackingService
+	Controllers --> EmployeeService
+	Controllers --> PayrollService
+	Controllers --> TimeTrackingService
+
+	EmployeeService --> Employee
+	PayrollService --> Employee
+	PayrollService --> Payroll
+	TimeTrackingService --> TimeEntry
+
+	EmployeeService <-->|load and rewrite| EmployeesJson
+	TimeTrackingService <-->|load and rewrite| TimeEntriesJson
+
+	classDef unmapped fill:#fff4e5,stroke:#d97706,stroke-dasharray:5 5
+	class Controllers unmapped

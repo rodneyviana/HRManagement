@@ -1,0 +1,24 @@
+flowchart TD
+	Request[GET /Reports/Payroll\noptional employeeId]
+	OnGet[PayrollModel.OnGet]
+	Employees[EmployeeService.GetEmployees]
+	RenderSelector[Render employee selector]
+	HasId{employeeId supplied?}
+	Lookup[EmployeeService.GetEmployee]
+	Found{Employee found?}
+	Calculate[PayrollService.CalculatePayroll]
+	Formula[BaseSalary = Salary\nBonus = Salary * 0.10\nTax = Salary * 0.20]
+	Report[Render payroll values and NetSalary]
+	NoData[Render no payroll data message]
+
+	Request --> OnGet
+	OnGet --> Employees
+	Employees --> RenderSelector
+	OnGet --> HasId
+	HasId -->|No| RenderSelector
+	HasId -->|Yes| Lookup
+	Lookup --> Found
+	Found -->|No| NoData
+	Found -->|Yes| Calculate
+	Calculate --> Formula
+	Formula --> Report

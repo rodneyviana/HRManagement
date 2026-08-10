@@ -1,0 +1,26 @@
+flowchart TB
+	Program[Program.cs service registrations]
+
+	EmployeeService[EmployeeService\nSingleton]
+	PayrollService[PayrollService\nSingleton]
+	TimeTrackingService[TimeTrackingService\nSingleton]
+
+	EmployeePages[Employee PageModels\nIndex, Create, Edit, Details, Delete]
+	PayrollPage[PayrollModel]
+	TimePage[TimeTrackingModel]
+	EmployeeController[EmployeeController]
+	ReportController[ReportController]
+
+	Program -->|AddSingleton| EmployeeService
+	Program -->|AddSingleton| PayrollService
+	Program -->|AddSingleton| TimeTrackingService
+
+	EmployeePages -->|constructor dependency| EmployeeService
+	PayrollPage -->|constructor dependency| EmployeeService
+	PayrollPage -->|constructor dependency| PayrollService
+	TimePage -->|constructor dependency| EmployeeService
+	TimePage -->|constructor dependency| TimeTrackingService
+	EmployeeController -->|constructor dependency| EmployeeService
+	ReportController -->|constructor dependency| EmployeeService
+	ReportController -->|constructor dependency| PayrollService
+	ReportController -->|constructor dependency| TimeTrackingService

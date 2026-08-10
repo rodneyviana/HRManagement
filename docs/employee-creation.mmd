@@ -1,0 +1,28 @@
+sequenceDiagram
+	actor User
+	participant Form as Create.cshtml
+	participant Page as CreateModel.OnPost
+	participant Service as EmployeeService
+	participant Memory as In-memory employee list
+	participant Json as Data/employees.json
+
+	User->>Form: Enter employee fields and submit
+	Form->>Form: checkValidity()
+	alt Browser validation fails
+		Form-->>User: Prevent POST and show invalid feedback
+	else Browser validation passes
+		Form->>Page: POST /Employees/Create
+		Page->>Page: Bind Employee and evaluate ModelState.IsValid
+		alt ModelState is invalid
+			Page-->>User: Return Page()
+		else ModelState is valid
+			Page->>Service: AddEmployee(Employee)
+			Service->>Service: Set Id = employees.Count + 1
+			Service->>Memory: Add employee
+			Service->>Service: SaveEmployeesToFile()
+			Service->>Json: Serialize full list and File.WriteAllText
+			Json-->>Service: Write completes
+			Service-->>Page: Return
+			Page-->>User: RedirectToPage("Index")
+		end
+	end

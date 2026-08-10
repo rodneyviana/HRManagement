@@ -1,0 +1,34 @@
+flowchart TD
+	Start[Incoming HTTP request]
+	Environment{Environment is Development?}
+	ExceptionHandler[UseExceptionHandler /Error]
+	Hsts[UseHsts]
+	Https[UseHttpsRedirection]
+	Static[UseStaticFiles]
+	Routing[UseRouting]
+	Authorization[UseAuthorization]
+	Razor[MapRazorPages]
+	Endpoint{Matching Razor Page endpoint?}
+	Page[Execute Razor Page]
+	Unmatched[No mapped endpoint handles request]
+	Controllers[Controller actions declared and AddControllers registered]
+	Missing[MapControllers is absent]
+
+	Start --> Environment
+	Environment -->|No| ExceptionHandler
+	ExceptionHandler --> Hsts
+	Hsts --> Https
+	Environment -->|Yes| Https
+	Https --> Static
+	Static --> Routing
+	Routing --> Authorization
+	Authorization --> Razor
+	Razor --> Endpoint
+	Endpoint -->|Yes| Page
+	Endpoint -->|No| Unmatched
+
+	Controllers -.-> Missing
+	Missing -. prevents controller endpoint mapping .-> Unmatched
+
+	classDef finding fill:#fff4e5,stroke:#d97706,stroke-dasharray:5 5
+	class Missing,Controllers finding

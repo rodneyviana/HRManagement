@@ -1,0 +1,28 @@
+classDiagram
+	class Employee {
+		+int Id
+		+string FirstName
+		+string LastName
+		+string Position
+		+decimal Salary
+	}
+
+	class Payroll {
+		+int EmployeeId
+		+decimal BaseSalary
+		+decimal Bonus
+		+decimal Tax
+		+decimal NetSalary
+	}
+
+	class TimeEntry {
+		+int EmployeeId
+		+DateTime Date
+		+int HoursWorked
+	}
+
+	Employee "1" .. "0..*" Payroll : inferred by EmployeeId
+	Employee "1" .. "0..*" TimeEntry : inferred by EmployeeId
+
+	note for Payroll "NetSalary = BaseSalary + Bonus - Tax"
+	note for Employee "Associations are conceptual only; no navigation properties are implemented"
