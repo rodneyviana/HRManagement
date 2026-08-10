@@ -1,5 +1,28 @@
 # Changes
 
+## lab-4-final
+
+This version repairs employee ID generation and cascades employee deletion to time entries.
+
+Files added:
+
+- HRManagement.UnitTests/Services/EmployeeIdGenerationTests.cs — regression tests covering delete-middle, delete-highest, empty-list, on-disk persistence, cascade deletion, and cascade-absent safety.
+
+Files modified:
+
+- Services/EmployeeService.cs — `AddEmployee` now derives the ID from `employees.Max(e => e.Id) + 1` instead of `employees.Count + 1`; added a second constructor accepting `TimeTrackingService`; `DeleteEmployee` now cascades to time entries.
+- Services/TimeTrackingService.cs — added `DeleteTimeEntriesForEmployee(int employeeId)`, which removes all matching entries and persists only when something was removed.
+- changes.md — this entry.
+
+Notes:
+
+- The defect: `AddEmployee` assigned `employees.Count + 1`, which assumes `Count == max(Id)`. `DeleteEmployee` removes a record without renumbering, breaking that assumption. Deleting a middle employee and then adding one produced two records sharing the same ID. Because `GetEmployee`, `UpdateEmployee`, and `DeleteEmployee` all resolve with `FirstOrDefault`, the duplicate silently shadowed the newer record, and `SaveEmployeesToFile` persisted the corruption to `employees.json`.
+- Cascade deletion was added because `DeleteEmployee` previously left `timeEntries.json` untouched. Orphaned entries meant a later employee could inherit a departed employee's hours through `TimeTrackingService.GetTimeEntries`, and therefore through payroll and time reports.
+- `EmployeeService` keeps its original parameterless constructor and gains a second constructor taking `TimeTrackingService`. This was required rather than a defaulted parameter: `EmployeeServiceTests` builds the service with `Activator.CreateInstance(serviceType)` and 16 test call sites use `new EmployeeService()`, and `Activator.CreateInstance(Type)` does not bind optional parameters. ASP.NET Core DI selects the greediest resolvable constructor, so the running application gets the cascade automatically while all existing tests continue to compile and pass.
+- Known gap — ID reuse is NOT fixed. This is the accepted limitation of the max-based approach: deleting the highest-numbered employee frees that ID, and the next insert reissues it. Uniqueness is guaranteed, but a retired ID can be reassigned to a different person. Eliminating reuse requires a persisted monotonic counter in `employees.json`, which would be a breaking storage-format change.
+- Fail-first verified: with both defects reintroduced, three of the new tests failed (duplicate ID 3 in memory, duplicate ID 3 persisted to disk, and two orphaned time entries). The delete-highest test correctly continued to pass, since that scenario produces reuse rather than duplication.
+- The solution builds cleanly and all 38 tests pass (`Failed: 0, Passed: 38, Skipped: 0`), comprising the 32 pre-existing tests plus 6 new ones.
+
 ## lab-3-final
 
 This version makes the attribute-routed API controllers reachable and adds regression coverage for the routing configuration.

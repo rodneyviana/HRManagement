@@ -31,6 +31,15 @@ public class TimeTrackingService
         SaveTimeEntriesToFile();
     }
 
+    public void DeleteTimeEntriesForEmployee(int employeeId)
+    {
+        int removed = timeEntries.RemoveAll(entry => entry.EmployeeId == employeeId);
+        if (removed > 0)
+        {
+            SaveTimeEntriesToFile();
+        }
+    }
+
     private void SaveTimeEntriesToFile()
     {
         string filePath = Path.Combine(Directory.GetCurrentDirectory(), "Data", "timeEntries.json");

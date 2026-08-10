@@ -8,9 +8,17 @@ namespace HRManagement.Services
     public class EmployeeService
     {
         private List<Employee> employees;
+        private readonly TimeTrackingService timeTrackingService;
 
         public EmployeeService()
         {
+            LoadEmployeesFromFile();
+        }
+
+        // Used by dependency injection: enables cascading deletes of time entries.
+        public EmployeeService(TimeTrackingService timeTrackingService)
+        {
+            this.timeTrackingService = timeTrackingService;
             LoadEmployeesFromFile();
         }
 
@@ -52,7 +60,7 @@ namespace HRManagement.Services
 
         public void AddEmployee(Employee employee)
         {
-            employee.Id = employees.Count + 1;
+            employee.Id = employees.Any() ? employees.Max(e => e.Id) + 1 : 1;
             employees.Add(employee);
             SaveEmployeesToFile();
         }
@@ -77,6 +85,7 @@ namespace HRManagement.Services
             {
                 employees.Remove(employee);
                 SaveEmployeesToFile();
+                timeTrackingService?.DeleteTimeEntriesForEmployee(id);
             }
         }
     }
