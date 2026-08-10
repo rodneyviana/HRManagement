@@ -95,7 +95,7 @@ namespace HRManagement.UnitTests.Pages.Reports
 
             Assert.IsNull(payrollProp.GetValue(model));
             Assert.IsNull(employeeIdProp.GetValue(model));
-            Assert.IsNull(employeesProp.GetValue(model));
+            Assert.IsEmpty((System.Collections.IEnumerable)employeesProp.GetValue(model)!);
         }
 
         [TestMethod]

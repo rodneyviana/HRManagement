@@ -39,7 +39,7 @@ namespace HRManagement.UnitTests
         }
 
         [TestMethod]
-        public void EditModel_Constructor_WithEmployeeService_InstanceCreatedAndEmployeeNull()
+        public void EditModel_Constructor_WithEmployeeService_InstanceCreatedAndEmployeeInitialized()
         {
             // Arrange
             string original = CreateAndEnterTempDirectory();
@@ -52,7 +52,8 @@ namespace HRManagement.UnitTests
 
                 // Assert
                 Assert.IsNotNull(model);
-                Assert.IsNull(model.Employee);
+                Assert.IsNotNull(model.Employee);
+                Assert.AreEqual(0, model.Employee.Id);
             }
             finally
             {
@@ -103,7 +104,7 @@ namespace HRManagement.UnitTests
 
                 // Assert
                 Assert.IsInstanceOfType(result, typeof(NotFoundResult));
-                Assert.IsNull(model.Employee);
+                Assert.AreEqual(0, model.Employee.Id, "Employee must be left unpopulated when the id is not found.");
             }
             finally
             {

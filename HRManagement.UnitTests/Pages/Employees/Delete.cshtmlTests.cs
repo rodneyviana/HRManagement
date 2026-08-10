@@ -89,7 +89,7 @@ namespace HRManagement.UnitTests
 
             // Assert
             Assert.IsInstanceOfType(result, typeof(NotFoundResult));
-            Assert.IsNull(model.Employee);
+            Assert.AreEqual(0, model.Employee.Id, "Employee must be left unpopulated when the id is not found.");
         }
 
         [TestMethod]
