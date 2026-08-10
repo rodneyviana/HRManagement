@@ -398,3 +398,13 @@ FodyWeavers.xsd
 
 # JetBrains Rider
 *.sln.iml
+
+# Azure Developer CLI environment values and outputs
+.azure/
+
+# Local Bicep parameter overrides that may contain secrets
+*.local.bicepparam
+infra/*.local.json
+
+# Local publish artifacts produced by DEPLOY.md
+publish.zip

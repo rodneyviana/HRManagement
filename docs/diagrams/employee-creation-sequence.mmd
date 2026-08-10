@@ -1,0 +1,19 @@
+sequenceDiagram
+    actor User
+    participant Page as Create.cshtml
+    participant Model as CreateModel.OnPost()
+    participant Service as EmployeeService
+    participant File as Data/employees.json
+
+    User->>Page: POST /Employees/Create
+    Page->>Model: Bind Employee
+    Model->>Model: Check ModelState.IsValid
+    alt Invalid model state
+        Model-->>User: Return Page()
+    else Valid model state
+        Model->>Service: AddEmployee(Employee)
+        Service->>Service: Id = employees.Count + 1
+        Service->>Service: Add to in-memory list
+        Service->>File: Serialize list and WriteAllText
+        Model-->>User: RedirectToPage("Index")
+    end

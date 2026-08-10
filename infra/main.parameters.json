@@ -1,0 +1,48 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "environmentName": {
+      "value": "${AZURE_ENV_NAME}"
+    },
+    "location": {
+      "value": "${AZURE_LOCATION}"
+    },
+    "resourceGroupName": {
+      "value": "${AZURE_RESOURCE_GROUP}"
+    },
+    "principalId": {
+      "value": "${AZURE_PRINCIPAL_ID}"
+    },
+    "principalName": {
+      "value": "${AZURE_PRINCIPAL_NAME}"
+    },
+    "principalType": {
+      "value": "${AZURE_PRINCIPAL_TYPE=User}"
+    },
+    "namePrefix": {
+      "value": "${HRM_NAME_PREFIX=hrmgmt}"
+    },
+    "appServicePlanSku": {
+      "value": "${HRM_APP_SERVICE_SKU=B1}"
+    },
+    "sqlDatabaseSku": {
+      "value": "${HRM_SQL_SKU=Basic}"
+    },
+    "useEntraOnlyAuth": {
+      "value": true
+    },
+    "allowAzureServices": {
+      "value": true
+    },
+    "clientIpAddress": {
+      "value": "${HRM_CLIENT_IP=}"
+    },
+    "runMigrationsAtStartup": {
+      "value": false
+    },
+    "logRetentionInDays": {
+      "value": 30
+    }
+  }
+}

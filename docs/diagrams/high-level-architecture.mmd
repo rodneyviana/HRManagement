@@ -1,0 +1,20 @@
+flowchart LR
+    Browser[Browser]
+    Razor["Razor Pages<br/>Pages/*.cshtml + *.cshtml.cs"]
+    Api["API controllers<br/>Controllers/*.cs"]
+    EmployeeSvc[EmployeeService]
+    PayrollSvc[PayrollService]
+    TimeSvc[TimeTrackingService]
+    EmployeeJson[(Data/employees.json)]
+    TimeJson[(Data/timeEntries.json)]
+
+    Browser -->|Mapped by MapRazorPages| Razor
+    Browser -.->|Declared routes; MapControllers absent| Api
+    Razor --> EmployeeSvc
+    Razor --> PayrollSvc
+    Razor --> TimeSvc
+    Api --> EmployeeSvc
+    Api --> PayrollSvc
+    Api --> TimeSvc
+    EmployeeSvc <--> EmployeeJson
+    TimeSvc <--> TimeJson

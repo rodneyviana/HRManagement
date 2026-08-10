@@ -2,39 +2,111 @@
 @model HRManagement.Pages.Reports.TimeTrackingModel
 @{
     ViewData["Title"] = "Time Tracking Report";
+    var totalHours = Model.TimeEntries?.Sum(e => e.HoursWorked) ?? 0;
+    var entryCount = Model.TimeEntries?.Count ?? 0;
 }
 
-<h1>Time Tracking Report</h1>
-
-<form method="get">
-    <div class="form-group">
-        <label for="employeeId">Employee ID:</label>
-        <input type="number" id="employeeId" name="employeeId" class="form-control" required />
+<div class="hr-page-header">
+    <div>
+        <h1 class="mb-1">Time tracking report</h1>
+        <p>Enter an employee ID to review logged hours.</p>
     </div>
-    <button type="submit" class="btn btn-primary">Get Report</button>
-</form>
+</div>
 
-@if (Model.TimeEntries != null && Model.TimeEntries.Any())
-{
-    <table class="table">
-        <thead>
-            <tr>
-                <th>Date</th>
-                <th>Hours Worked</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var entry in Model.TimeEntries)
-            {
-                <tr>
-                    <td>@entry.Date.ToShortDateString()</td>
-                    <td>@entry.HoursWorked</td>
-                </tr>
-            }
-        </tbody>
-    </table>
-}
-else if (Model.EmployeeId.HasValue)
-{
-    <p>No time tracking data available for Employee ID: @Model.EmployeeId</p>
-}
+<div class="hr-card mb-4 hr-no-print">
+    <div class="card-body p-4">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-12 col-md-7 col-lg-4">
+                <label for="employeeId" class="form-label">Employee ID</label>
+                <input type="number" id="employeeId" name="employeeId" class="form-control"
+                       required aria-required="true" min="1" step="1" inputmode="numeric"
+                       value="@(Model.EmployeeId?.ToString() ?? string.Empty)"
+                       aria-describedby="employeeIdHelp" />
+                <div id="employeeIdHelp" class="form-text">The numeric ID shown on the employee record.</div>
+            </div>
+            <div class="col-12 col-md-auto">
+                <button type="submit" class="btn btn-primary w-100">Get report</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div aria-live="polite">
+    @if (entryCount > 0)
+    {
+        <div class="row g-3 mb-3">
+            <div class="col-12 col-sm-6">
+                <div class="hr-card h-100">
+                    <div class="hr-stat">
+                        <span class="hr-stat__label">Entries</span>
+                        <span class="hr-stat__value">@entryCount</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6">
+                <div class="hr-card h-100">
+                    <div class="hr-stat">
+                        <span class="hr-stat__label">Total hours</span>
+                        <span class="hr-stat__value">@totalHours.ToString("0.##")</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="hr-card">
+            <div class="hr-card-header">Logged time</div>
+            <div class="table-responsive">
+                <table class="table hr-table table-hover align-middle">
+                    <caption class="visually-hidden">
+                        Time entries for employee @Model.EmployeeId, showing date and hours worked.
+                    </caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Date</th>
+                            <th scope="col" class="hr-numeric">Hours worked</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var entry in Model.TimeEntries)
+                        {
+                            <tr>
+                                <th scope="row" class="fw-normal">
+                                    <time datetime="@entry.WorkDate.ToString("yyyy-MM-dd")">
+                                        @entry.WorkDate.ToString("d MMM yyyy")
+                                    </time>
+                                </th>
+                                <td class="hr-numeric">@entry.HoursWorked.ToString("0.##")</td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr class="fw-bold">
+                            <th scope="row">Total</th>
+                            <td class="hr-numeric">@totalHours.ToString("0.##")</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    }
+    else if (Model.EmployeeId.HasValue)
+    {
+        <div class="hr-card">
+            <div class="hr-empty">
+                <div class="hr-empty__icon" aria-hidden="true">&#128337;</div>
+                <h2 class="h5">No time entries</h2>
+                <p class="mb-0">No time tracking data is available for employee ID @Model.EmployeeId.</p>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="hr-card">
+            <div class="hr-empty">
+                <div class="hr-empty__icon" aria-hidden="true">&#128203;</div>
+                <h2 class="h5">Enter an employee ID</h2>
+                <p class="mb-0">Provide an employee ID above to generate the report.</p>
+            </div>
+        </div>
+    }
+</div>

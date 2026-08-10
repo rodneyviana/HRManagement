@@ -1,0 +1,18 @@
+flowchart TD
+    Request[HTTP request]
+    Env{Non-development?}
+    Error[UseExceptionHandler /Error]
+    Hsts[UseHsts]
+    Https[UseHttpsRedirection]
+    Static[UseStaticFiles]
+    Routing[UseRouting]
+    Authz[UseAuthorization]
+    Razor[MapRazorPages]
+    ControllerGap["Controller routes not mapped<br/>MapControllers absent"]
+    Response[HTTP response]
+
+    Request --> Env
+    Env -->|Yes| Error --> Hsts --> Https
+    Env -->|No| Https
+    Https --> Static --> Routing --> Authz --> Razor --> Response
+    Routing -.-> ControllerGap

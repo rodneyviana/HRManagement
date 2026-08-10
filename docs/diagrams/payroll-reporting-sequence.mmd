@@ -1,0 +1,25 @@
+sequenceDiagram
+    actor User
+    participant Page as PayrollModel.OnGet()
+    participant Employees as EmployeeService
+    participant Payroll as PayrollService
+    participant View as Payroll.cshtml
+
+    User->>Page: GET /Reports/Payroll?employeeId={id}
+    Page->>Employees: GetEmployees()
+    Employees-->>Page: Employee list
+    alt employeeId supplied
+        Page->>Employees: GetEmployee(employeeId)
+        alt Employee found
+            Employees-->>Page: Employee
+            Page->>Payroll: CalculatePayroll(Employee)
+            Payroll-->>Page: Payroll
+            Page->>View: Render calculated result
+        else Employee not found
+            Employees-->>Page: null
+            Page->>View: Render no-payroll message
+        end
+    else No employeeId
+        Page->>View: Render employee selection
+    end
+    View-->>User: HTML response

@@ -1,7 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using System.Collections.Generic;
 using System.Linq;
-using HRManagement.Services; 
+using HRManagement.Services;
 
 namespace HRManagement.Controllers
 {
@@ -36,7 +37,15 @@ namespace HRManagement.Controllers
         [HttpPost]
         public IActionResult CreateEmployee(Employee employee)
         {
-            _employeeService.AddEmployee(employee);
+            try
+            {
+                _employeeService.AddEmployee(employee);
+            }
+            catch (DbUpdateException)
+            {
+                return BadRequest("The employee could not be saved because it violates a database constraint.");
+            }
+
             return CreatedAtAction(nameof(GetEmployee), new { id = employee.Id }, employee);
         }
 
@@ -48,7 +57,20 @@ namespace HRManagement.Controllers
             {
                 return NotFound();
             }
-            _employeeService.UpdateEmployee(updatedEmployee);
+
+            try
+            {
+                _employeeService.UpdateEmployee(updatedEmployee);
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                return Conflict("The employee was modified by another user. Reload and try again.");
+            }
+            catch (DbUpdateException)
+            {
+                return BadRequest("The employee could not be saved because it violates a database constraint.");
+            }
+
             return NoContent();
         }
 
@@ -60,72 +82,17 @@ namespace HRManagement.Controllers
             {
                 return NotFound();
             }
-            _employeeService.DeleteEmployee(id);
+
+            try
+            {
+                _employeeService.DeleteEmployee(id);
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                return Conflict("The employee was modified by another user. Reload and try again.");
+            }
+
             return NoContent();
         }
     }
-
-
-
-    /*
-    [ApiController]
-    [Route("api/[controller]")]
-    public class EmployeeController : ControllerBase
-    {
-        // Make the employees list public and static
-        public static List<Employee> employees = new List<Employee>();
-
-        [HttpGet]
-        public IActionResult GetEmployees()
-        {
-            return Ok(employees);
-        }
-
-        [HttpGet("{id}")]
-        public IActionResult GetEmployee(int id)
-        {
-            var employee = employees.FirstOrDefault(e => e.Id == id);
-            if (employee == null)
-            {
-                return NotFound();
-            }
-            return Ok(employee);
-        }
-
-        [HttpPost]
-        public IActionResult CreateEmployee(Employee employee)
-        {
-            employee.Id = employees.Count + 1;
-            employees.Add(employee);
-            return CreatedAtAction(nameof(GetEmployee), new { id = employee.Id }, employee);
-        }
-
-        [HttpPut("{id}")]
-        public IActionResult UpdateEmployee(int id, Employee updatedEmployee)
-        {
-            var employee = employees.FirstOrDefault(e => e.Id == id);
-            if (employee == null)
-            {
-                return NotFound();
-            }
-            employee.FirstName = updatedEmployee.FirstName;
-            employee.LastName = updatedEmployee.LastName;
-            employee.Position = updatedEmployee.Position;
-            employee.Salary = updatedEmployee.Salary;
-            return NoContent();
-        }
-
-        [HttpDelete("{id}")]
-        public IActionResult DeleteEmployee(int id)
-        {
-            var employee = employees.FirstOrDefault(e => e.Id == id);
-            if (employee == null)
-            {
-                return NotFound();
-            }
-            employees.Remove(employee);
-            return NoContent();
-        }
-    }
-    */
 }

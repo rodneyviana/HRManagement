@@ -13,22 +13,26 @@ namespace HRManagement.Pages.Employees
             _employeeService = employeeService;
         }
 
+        public Employee Employee { get; private set; } = new Employee();
+
         [BindProperty]
-        public Employee Employee { get; set; }
+        public int Id { get; set; }
 
         public IActionResult OnGet(int id)
         {
-            Employee = _employeeService.GetEmployee(id);
-            if (Employee == null)
+            var employee = _employeeService.GetEmployee(id);
+            if (employee == null)
             {
                 return NotFound();
             }
+            Employee = employee;
+            Id = employee.Id;
             return Page();
         }
 
         public IActionResult OnPost()
         {
-            _employeeService.DeleteEmployee(Employee.Id);
+            _employeeService.DeleteEmployee(Id);
             return RedirectToPage("Index");
         }
     }

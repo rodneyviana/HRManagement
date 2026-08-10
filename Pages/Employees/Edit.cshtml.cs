@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.EntityFrameworkCore;
 using HRManagement.Services;
 
 namespace HRManagement.Pages.Employees
@@ -14,15 +15,16 @@ namespace HRManagement.Pages.Employees
         }
 
         [BindProperty]
-        public Employee Employee { get; set; }
+        public Employee Employee { get; set; } = new Employee();
 
         public IActionResult OnGet(int id)
         {
-            Employee = _employeeService.GetEmployee(id);
-            if (Employee == null)
+            var employee = _employeeService.GetEmployee(id);
+            if (employee == null)
             {
                 return NotFound();
             }
+            Employee = employee;
             return Page();
         }
 
@@ -33,7 +35,18 @@ namespace HRManagement.Pages.Employees
                 return Page();
             }
 
-            _employeeService.UpdateEmployee(Employee);
+            try
+            {
+                _employeeService.UpdateEmployee(Employee);
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                ModelState.AddModelError(
+                    string.Empty,
+                    "This record was modified by someone else. Reload the page and reapply your changes.");
+                return Page();
+            }
+
             return RedirectToPage("Index");
         }
     }

@@ -1,0 +1,23 @@
+classDiagram
+    class Employee {
+        +int Id
+        +string FirstName
+        +string LastName
+        +string Position
+        +decimal Salary
+    }
+    class Payroll {
+        +int EmployeeId
+        +decimal BaseSalary
+        +decimal Bonus
+        +decimal Tax
+        +decimal NetSalary
+    }
+    class TimeEntry {
+        +int EmployeeId
+        +DateTime Date
+        +int HoursWorked
+    }
+
+    Employee ..> Payroll : input to CalculatePayroll
+    Employee "1" .. "0..*" TimeEntry : associated by EmployeeId

@@ -1,78 +1,70 @@
-using System.Collections.Generic;
-using System.IO;
 using System.Linq;
-using Newtonsoft.Json;
+using HRManagement.Data;
+using Microsoft.EntityFrameworkCore;
 
 namespace HRManagement.Services
 {
     public class EmployeeService
     {
-        private List<Employee> employees;
+        private readonly HrDbContext context;
+        private readonly ILogger<EmployeeService> logger;
 
-        public EmployeeService()
+        public EmployeeService(HrDbContext context, ILogger<EmployeeService> logger)
         {
-            LoadEmployeesFromFile();
-        }
-
-        private void LoadEmployeesFromFile()
-        {
-            string filePath = Path.Combine(Directory.GetCurrentDirectory(), "Data", "employees.json");
-            if (File.Exists(filePath))
-            {
-                string json = File.ReadAllText(filePath);
-                employees = JsonConvert.DeserializeObject<List<Employee>>(json);
-            }
-            else
-            {
-                employees = new List<Employee>();
-            }
-        }
-
-        private void SaveEmployeesToFile()
-        {
-            string filePath = Path.Combine(Directory.GetCurrentDirectory(), "Data", "employees.json");
-            string json = JsonConvert.SerializeObject(employees, Formatting.Indented);
-            File.WriteAllText(filePath, json);
+            this.context = context;
+            this.logger = logger;
         }
 
         public List<Employee> GetEmployees()
         {
-            return employees;
+            return context.Employees
+                .AsNoTracking()
+                .OrderBy(e => e.LastName)
+                .ThenBy(e => e.FirstName)
+                .ToList();
         }
 
-        public Employee GetEmployee(int id)
+        public Employee? GetEmployee(int id)
         {
-            return employees.FirstOrDefault(e => e.Id == id);
+            return context.Employees.FirstOrDefault(e => e.Id == id);
         }
 
         public void AddEmployee(Employee employee)
         {
-            employee.Id = employees.Count + 1;
-            employees.Add(employee);
-            SaveEmployeesToFile();
+            employee.CreatedUtc = DateTime.UtcNow;
+            context.Employees.Add(employee);
+            context.SaveChanges();
+            logger.LogInformation("Added employee {EmployeeId}.", employee.Id);
         }
 
         public void UpdateEmployee(Employee updatedEmployee)
         {
-            var employee = employees.FirstOrDefault(e => e.Id == updatedEmployee.Id);
-            if (employee != null)
+            var employee = context.Employees.FirstOrDefault(e => e.Id == updatedEmployee.Id);
+            if (employee == null)
             {
-                employee.FirstName = updatedEmployee.FirstName;
-                employee.LastName = updatedEmployee.LastName;
-                employee.Position = updatedEmployee.Position;
-                employee.Salary = updatedEmployee.Salary;
-                SaveEmployeesToFile();
+                return;
             }
+
+            employee.FirstName = updatedEmployee.FirstName;
+            employee.LastName = updatedEmployee.LastName;
+            employee.Position = updatedEmployee.Position;
+            employee.Salary = updatedEmployee.Salary;
+            employee.ModifiedUtc = DateTime.UtcNow;
+            context.SaveChanges();
+            logger.LogInformation("Updated employee {EmployeeId}.", employee.Id);
         }
 
         public void DeleteEmployee(int id)
         {
-            var employee = employees.FirstOrDefault(e => e.Id == id);
-            if (employee != null)
+            var employee = context.Employees.FirstOrDefault(e => e.Id == id);
+            if (employee == null)
             {
-                employees.Remove(employee);
-                SaveEmployeesToFile();
+                return;
             }
+
+            context.Employees.Remove(employee);
+            context.SaveChanges();
+            logger.LogInformation("Deleted employee {EmployeeId}.", id);
         }
     }
 }

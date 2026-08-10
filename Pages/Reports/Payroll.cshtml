@@ -4,40 +4,130 @@
     ViewData["Title"] = "Payroll Report";
 }
 
-<h1>Payroll Report</h1>
-
-<form method="get">
-    <div class="mb-3">
-        <label for="employeeId" class="form-label">Select Employee:</label>
-        <select id="employeeId" name="employeeId" class="form-select" required>
-            <option value="">-- Select an Employee --</option>
-            @foreach (var employee in Model.Employees)
-            {
-                if (employee.Id == Model.EmployeeId)
-                {
-                    <option value="@employee.Id" selected>@employee.FirstName @employee.LastName</option>
-                }
-                else
-                {
-                    <option value="@employee.Id">@employee.FirstName @employee.LastName</option>
-                }
-            }
-        </select>
-    </div>
-    <button type="submit" class="btn btn-primary">Get Report</button>
-</form>
-
-@if (Model.Payroll != null)
-{
+<div class="hr-page-header">
     <div>
-        <p>Employee ID: @Model.Payroll.EmployeeId</p>
-        <p>Base Salary: @Model.Payroll.BaseSalary</p>
-        <p>Bonus: @Model.Payroll.Bonus</p>
-        <p>Tax: @Model.Payroll.Tax</p>
-        <p>Net Salary: @Model.Payroll.NetSalary</p>
+        <h1 class="mb-1">Payroll report</h1>
+        <p>Select an employee to view their salary breakdown.</p>
     </div>
-}
-else if (Model.EmployeeId.HasValue)
-{
-    <p>No payroll data available for Employee ID: @Model.EmployeeId</p>
-}
+</div>
+
+<div class="hr-card mb-4 hr-no-print">
+    <div class="card-body p-4">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-12 col-md-7 col-lg-5">
+                <label for="employeeId" class="form-label">Employee</label>
+                <select id="employeeId" name="employeeId" class="form-select" required aria-required="true">
+                    <option value="">-- Select an employee --</option>
+                    @foreach (var employee in Model.Employees)
+                    {
+                        if (employee.Id == Model.EmployeeId)
+                        {
+                            <option value="@employee.Id" selected>@employee.FirstName @employee.LastName</option>
+                        }
+                        else
+                        {
+                            <option value="@employee.Id">@employee.FirstName @employee.LastName</option>
+                        }
+                    }
+                </select>
+            </div>
+            <div class="col-12 col-md-auto">
+                <button type="submit" class="btn btn-primary w-100">Get report</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@* Announced to assistive technology whenever results change after a filter. *@
+<div aria-live="polite">
+    @if (Model.Payroll != null)
+    {
+        <div class="row g-3 mb-3">
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="hr-card h-100">
+                    <div class="hr-stat">
+                        <span class="hr-stat__label">Base salary</span>
+                        <span class="hr-stat__value">@Model.Payroll.BaseSalary.ToString("C")</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="hr-card h-100">
+                    <div class="hr-stat">
+                        <span class="hr-stat__label">Bonus</span>
+                        <span class="hr-stat__value">@Model.Payroll.Bonus.ToString("C")</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="hr-card h-100">
+                    <div class="hr-stat">
+                        <span class="hr-stat__label">Tax</span>
+                        <span class="hr-stat__value">@Model.Payroll.Tax.ToString("C")</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="hr-card h-100">
+                    <div class="hr-stat">
+                        <span class="hr-stat__label">Net salary</span>
+                        <span class="hr-stat__value">@Model.Payroll.NetSalary.ToString("C")</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="hr-card">
+            <div class="hr-card-header">Breakdown</div>
+            <div class="table-responsive">
+                <table class="table hr-table align-middle">
+                    <caption class="visually-hidden">Payroll breakdown for the selected employee.</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Component</th>
+                            <th scope="col" class="hr-numeric">Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <th scope="row" class="fw-normal">Base salary</th>
+                            <td class="hr-numeric">@Model.Payroll.BaseSalary.ToString("C")</td>
+                        </tr>
+                        <tr>
+                            <th scope="row" class="fw-normal">Bonus</th>
+                            <td class="hr-numeric">@Model.Payroll.Bonus.ToString("C")</td>
+                        </tr>
+                        <tr>
+                            <th scope="row" class="fw-normal">Tax</th>
+                            <td class="hr-numeric">&minus;@Model.Payroll.Tax.ToString("C")</td>
+                        </tr>
+                        <tr class="fw-bold">
+                            <th scope="row">Net salary</th>
+                            <td class="hr-numeric">@Model.Payroll.NetSalary.ToString("C")</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+    else if (Model.EmployeeId.HasValue)
+    {
+        <div class="hr-card">
+            <div class="hr-empty">
+                <div class="hr-empty__icon" aria-hidden="true">&#128202;</div>
+                <h2 class="h5">No payroll data</h2>
+                <p class="mb-0">No payroll record was found for employee ID @Model.EmployeeId.</p>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="hr-card">
+            <div class="hr-empty">
+                <div class="hr-empty__icon" aria-hidden="true">&#128203;</div>
+                <h2 class="h5">Select an employee</h2>
+                <p class="mb-0">Choose an employee above to generate their payroll report.</p>
+            </div>
+        </div>
+    }
+</div>

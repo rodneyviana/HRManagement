@@ -4,41 +4,90 @@
     ViewData["Title"] = "Create Employee";
 }
 
-<h1>Create Employee</h1>
+<nav aria-label="Breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-page="Index">Employees</a></li>
+        <li class="breadcrumb-item active" aria-current="page">New employee</li>
+    </ol>
+</nav>
 
-<form method="post" class="needs-validation" novalidate>
-    <div class="mb-3">
-        <label asp-for="Employee.FirstName" class="form-label"></label>
-        <input asp-for="Employee.FirstName" class="form-control" required />
-        <div class="invalid-feedback">
-            Please enter the first name.
+<div class="hr-page-header">
+    <div>
+        <h1 class="mb-1">Create employee</h1>
+        <p>Fields marked with an asterisk are required.</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12 col-lg-7">
+        <div class="hr-card">
+            <div class="card-body p-4">
+                <form method="post" class="needs-validation" novalidate>
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Employee.FirstName" class="form-label">
+                            First name <span class="hr-required" aria-hidden="true">*</span>
+                        </label>
+                        <input asp-for="Employee.FirstName" class="form-control" required aria-required="true" autocomplete="given-name" />
+                        <span asp-validation-for="Employee.FirstName" class="text-danger"></span>
+                        <div class="invalid-feedback">
+                            Please enter the first name.
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Employee.LastName" class="form-label">
+                            Last name <span class="hr-required" aria-hidden="true">*</span>
+                        </label>
+                        <input asp-for="Employee.LastName" class="form-control" required aria-required="true" autocomplete="family-name" />
+                        <span asp-validation-for="Employee.LastName" class="text-danger"></span>
+                        <div class="invalid-feedback">
+                            Please enter the last name.
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Employee.Position" class="form-label">
+                            Position <span class="hr-required" aria-hidden="true">*</span>
+                        </label>
+                        <input asp-for="Employee.Position" class="form-control" required aria-required="true"
+                               aria-describedby="positionHelp" autocomplete="organization-title" />
+                        <div id="positionHelp" class="form-text">For example, Developer, Designer or Manager.</div>
+                        <span asp-validation-for="Employee.Position" class="text-danger"></span>
+                        <div class="invalid-feedback">
+                            Please enter the position.
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="Employee.Salary" class="form-label">
+                            Annual salary <span class="hr-required" aria-hidden="true">*</span>
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text" aria-hidden="true">$</span>
+                            <input asp-for="Employee.Salary" class="form-control" required aria-required="true"
+                                   type="number" step="0.01" min="0.01" inputmode="decimal" aria-describedby="salaryHelp" />
+                        </div>
+                        <div id="salaryHelp" class="form-text">Gross annual amount, greater than zero.</div>
+                        <span asp-validation-for="Employee.Salary" class="text-danger"></span>
+                        <div class="invalid-feedback">
+                            Please enter the salary.
+                        </div>
+                    </div>
+
+                    <div class="hr-form-actions">
+                        <button type="submit" class="btn btn-primary">Create employee</button>
+                        <a class="btn btn-outline-secondary" asp-page="Index">Cancel</a>
+                    </div>
+                </form>
+            </div>
         </div>
     </div>
-    <div class="mb-3">
-        <label asp-for="Employee.LastName" class="form-label"></label>
-        <input asp-for="Employee.LastName" class="form-control" required />
-        <div class="invalid-feedback">
-            Please enter the last name.
-        </div>
-    </div>
-    <div class="mb-3">
-        <label asp-for="Employee.Position" class="form-label"></label>
-        <input asp-for="Employee.Position" class="form-control" required />
-        <div class="invalid-feedback">
-            Please enter the position.
-        </div>
-    </div>
-    <div class="mb-3">
-        <label asp-for="Employee.Salary" class="form-label"></label>
-        <input asp-for="Employee.Salary" class="form-control" required />
-        <div class="invalid-feedback">
-            Please enter the salary.
-        </div>
-    </div>
-    <button type="submit" class="btn btn-primary">Create</button>
-</form>
+</div>
 
 @section Scripts {
+    <partial name="_ValidationScriptsPartial" />
     <script>
         (function () {
             'use strict';
@@ -49,6 +98,12 @@
                         if (form.checkValidity() === false) {
                             event.preventDefault();
                             event.stopPropagation();
+                            // Move focus to the first invalid control so keyboard and
+                            // screen-reader users are taken straight to the problem.
+                            var firstInvalid = form.querySelector(':invalid');
+                            if (firstInvalid) {
+                                firstInvalid.focus();
+                            }
                         }
                         form.classList.add('was-validated');
                     }, false);

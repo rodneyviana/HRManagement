@@ -2,41 +2,62 @@
 @model HRManagement.Pages.Employees.DetailsModel
 @{
     ViewData["Title"] = "Employee Details";
+    var fullName = $"{Model.Employee.FirstName} {Model.Employee.LastName}".Trim();
+    var initials = string.Concat(
+        Model.Employee.FirstName.Length > 0 ? Model.Employee.FirstName[..1] : string.Empty,
+        Model.Employee.LastName.Length > 0 ? Model.Employee.LastName[..1] : string.Empty);
 }
 
-<h1>Employee Details</h1>
+<nav aria-label="Breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-page="Index">Employees</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@fullName</li>
+    </ol>
+</nav>
 
-<div>
-    <h4>Employee</h4>
-    <hr />
-    <dl class="row">
-        <dt class="col-sm-2">
-            First Name
-        </dt>
-        <dd class="col-sm-10">
-            @Model.Employee.FirstName
-        </dd>
-        <dt class="col-sm-2">
-            Last Name
-        </dt>
-        <dd class="col-sm-10">
-            @Model.Employee.LastName
-        </dd>
-        <dt class="col-sm-2">
-            Position
-        </dt>
-        <dd class="col-sm-10">
-            @Model.Employee.Position
-        </dd>
-        <dt class="col-sm-2">
-            Salary
-        </dt>
-        <dd class="col-sm-10">
-            @Model.Employee.Salary
-        </dd>
-    </dl>
+<div class="hr-page-header">
+    <div class="d-flex align-items-center gap-3">
+        <span class="hr-avatar" style="width:3rem;height:3rem;flex-basis:3rem;font-size:1.05rem;" aria-hidden="true">@initials</span>
+        <div>
+            <h1 class="mb-1">@fullName</h1>
+            <p>@Model.Employee.Position</p>
+        </div>
+    </div>
+    <div class="d-flex gap-2 hr-no-print">
+        <a class="btn btn-primary" asp-page="Edit" asp-route-id="@Model.Employee.Id">Edit</a>
+        <a class="btn btn-outline-secondary" asp-page="Index">Back to list</a>
+    </div>
 </div>
-<div>
-    <a asp-page="Edit" asp-route-id="@Model.Employee.Id">Edit</a> |
-    <a asp-page="Index">Back to List</a>
+
+<div class="row g-3">
+    <div class="col-12 col-lg-7">
+        <div class="hr-card h-100">
+            <div class="hr-card-header">Employee details</div>
+            <div class="card-body p-4">
+                <dl class="row hr-detail-list">
+                    <dt class="col-sm-4">First name</dt>
+                    <dd class="col-sm-8">@Model.Employee.FirstName</dd>
+
+                    <dt class="col-sm-4">Last name</dt>
+                    <dd class="col-sm-8">@Model.Employee.LastName</dd>
+
+                    <dt class="col-sm-4">Position</dt>
+                    <dd class="col-sm-8">@Model.Employee.Position</dd>
+
+                    <dt class="col-sm-4">Annual salary</dt>
+                    <dd class="col-sm-8">@Model.Employee.Salary.ToString("C")</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-5">
+        <div class="hr-card h-100">
+            <div class="hr-stat">
+                <span class="hr-stat__label">Annual salary</span>
+                <span class="hr-stat__value">@Model.Employee.Salary.ToString("C")</span>
+                <span class="text-muted">Approximately @((Model.Employee.Salary / 12).ToString("C")) per month</span>
+            </div>
+        </div>
+    </div>
 </div>

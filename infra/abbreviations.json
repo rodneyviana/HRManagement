@@ -1,0 +1,9 @@
+{
+  "resourceGroup": "rg",
+  "appServicePlan": "plan",
+  "webApp": "app",
+  "sqlServer": "sql",
+  "sqlDatabase": "sqldb",
+  "logAnalyticsWorkspace": "log",
+  "applicationInsights": "appi"
+}

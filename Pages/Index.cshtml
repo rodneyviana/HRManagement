@@ -1,10 +1,43 @@
 ﻿@page
 @model IndexModel
 @{
-    ViewData["Title"] = "Home page";
+    ViewData["Title"] = "Home";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<section class="hr-hero mb-4">
+    <h1 class="mb-2">Welcome to HRManagement</h1>
+    <p class="mb-4">
+        Manage employee records, review payroll breakdowns and track logged hours
+        from a single workspace.
+    </p>
+    <a class="btn btn-light btn-lg" asp-page="/Employees/Index">View employees</a>
+</section>
+
+<h2 class="h4 mb-3">Quick links</h2>
+
+<div class="row g-3">
+    <div class="col-12 col-md-4">
+        <a class="hr-quick-link" asp-page="/Employees/Index">
+            <div class="hr-quick-link__title">
+                <span aria-hidden="true">&#128101;</span> Employees
+            </div>
+            <p class="text-muted mb-0">Browse, add, edit and remove employee records.</p>
+        </a>
+    </div>
+    <div class="col-12 col-md-4">
+        <a class="hr-quick-link" asp-page="/Reports/Payroll">
+            <div class="hr-quick-link__title">
+                <span aria-hidden="true">&#128176;</span> Payroll report
+            </div>
+            <p class="text-muted mb-0">Review base salary, bonus, tax and net pay.</p>
+        </a>
+    </div>
+    <div class="col-12 col-md-4">
+        <a class="hr-quick-link" asp-page="/Reports/TimeTracking">
+            <div class="hr-quick-link__title">
+                <span aria-hidden="true">&#128339;</span> Time tracking
+            </div>
+            <p class="text-muted mb-0">Inspect logged hours for any employee.</p>
+        </a>
+    </div>
 </div>

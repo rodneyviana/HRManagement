@@ -1,58 +1,32 @@
-using System.Collections.Generic;
-using System.IO;
-using Newtonsoft.Json;
+using System.Linq;
+using HRManagement.Data;
+using Microsoft.EntityFrameworkCore;
 
 public class TimeTrackingService
 {
-    private List<TimeEntry> timeEntries;
+    private readonly HrDbContext context;
+    private readonly ILogger<TimeTrackingService> logger;
 
-    public TimeTrackingService()
+    public TimeTrackingService(HrDbContext context, ILogger<TimeTrackingService> logger)
     {
-        LoadTimeEntriesFromFile();
-    }
-
-    private void LoadTimeEntriesFromFile()
-    {
-        string filePath = Path.Combine(Directory.GetCurrentDirectory(), "Data", "timeEntries.json");
-        if (File.Exists(filePath))
-        {
-            string json = File.ReadAllText(filePath);
-            timeEntries = JsonConvert.DeserializeObject<List<TimeEntry>>(json);
-        }
-        else
-        {
-            timeEntries = new List<TimeEntry>();
-        }
+        this.context = context;
+        this.logger = logger;
     }
 
     public void AddTimeEntry(TimeEntry entry)
     {
-        timeEntries.Add(entry);
-        SaveTimeEntriesToFile();
+        entry.CreatedUtc = DateTime.UtcNow;
+        context.TimeEntries.Add(entry);
+        context.SaveChanges();
+        logger.LogInformation("Added time entry {TimeEntryId} for employee {EmployeeId}.", entry.Id, entry.EmployeeId);
     }
 
-    private void SaveTimeEntriesToFile()
+    public List<TimeEntry> GetTimeEntries(int employeeId)
     {
-        string filePath = Path.Combine(Directory.GetCurrentDirectory(), "Data", "timeEntries.json");
-        string json = JsonConvert.SerializeObject(timeEntries, Formatting.Indented);
-        File.WriteAllText(filePath, json);
-    }
-
-    public IEnumerable<TimeEntry> GetTimeEntries(int employeeId)
-    {
-        List<TimeEntry> result = new List<TimeEntry>();
-        foreach (var entry in timeEntries)
-        {
-            if (entry.EmployeeId == employeeId)
-            {
-                result.Add(entry);
-            }
-        }
-        List<TimeEntry> finalResult = new List<TimeEntry>();
-        foreach (var entry in result)
-        {
-            finalResult.Add(entry);
-        }
-        return finalResult;
+        return context.TimeEntries
+            .AsNoTracking()
+            .Where(entry => entry.EmployeeId == employeeId)
+            .OrderBy(entry => entry.WorkDate)
+            .ToList();
     }
 }

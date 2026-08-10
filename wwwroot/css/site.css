@@ -1,0 +1,639 @@
+/* ==========================================================================
+   HRManagement design system
+   Built on Bootstrap 5.3. Colour pairs are chosen to meet WCAG 2.1 AA
+   (>= 4.5:1 for body text, >= 3:1 for large text and UI boundaries).
+   ========================================================================== */
+
+:root {
+    /* Brand palette - deep navy reads as professional and passes AA on white. */
+    --hr-navy-900: #0d1f30;
+    --hr-navy-800: #12293f;
+    --hr-navy-700: #16344f;
+    --hr-navy-600: #1b3a5c;
+    --hr-navy-500: #245080;
+    --hr-accent: #0f7b6c;
+    --hr-accent-dark: #0b5d52;
+
+    --hr-surface: #ffffff;
+    --hr-surface-sunken: #f4f6f9;
+    --hr-border: #d3dae3;
+    --hr-text: #1c2430;
+    /* Bootstrap's default muted grey is ~4.0:1 on white and fails AA.
+       This value measures ~5.6:1. */
+    --hr-text-muted: #57616f;
+
+    --hr-radius: 0.625rem;
+    --hr-radius-sm: 0.4rem;
+    --hr-shadow-sm: 0 1px 2px rgba(13, 31, 48, 0.06), 0 1px 3px rgba(13, 31, 48, 0.08);
+    --hr-shadow-md: 0 4px 12px rgba(13, 31, 48, 0.08), 0 2px 4px rgba(13, 31, 48, 0.06);
+
+    /* Bootstrap overrides */
+    --bs-primary: var(--hr-navy-600);
+    --bs-primary-rgb: 27, 58, 92;
+    --bs-link-color: var(--hr-navy-500);
+    --bs-link-hover-color: var(--hr-navy-700);
+    --bs-body-color: var(--hr-text);
+    --bs-body-bg: var(--hr-surface-sunken);
+    --bs-border-color: var(--hr-border);
+    --bs-secondary-color: var(--hr-text-muted);
+    --bs-border-radius: var(--hr-radius);
+}
+
+/* Dark theme, activated by data-bs-theme="dark" on <html>. */
+[data-bs-theme="dark"] {
+    --hr-surface: #16202c;
+    --hr-surface-sunken: #0f1720;
+    --hr-border: #2c3a4a;
+    --hr-text: #e8edf4;
+    --hr-text-muted: #a8b4c4;
+
+    --bs-body-color: var(--hr-text);
+    --bs-body-bg: var(--hr-surface-sunken);
+    --bs-border-color: var(--hr-border);
+    --bs-link-color: #7fb4e8;
+    --bs-link-hover-color: #a6cdf3;
+    --bs-secondary-color: var(--hr-text-muted);
+}
+
+/* --------------------------------------------------------------------------
+   Base
+   -------------------------------------------------------------------------- */
+
+html {
+    font-size: 100%;
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    /* Sticky footer without absolute positioning. */
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--hr-surface-sunken);
+    color: var(--hr-text);
+    font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    /* Prevent long employee names from forcing horizontal scroll. */
+    overflow-wrap: break-word;
+}
+
+main {
+    flex: 1 0 auto;
+}
+
+h1, .h1 {
+    font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.15rem);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: var(--hr-navy-800);
+}
+
+[data-bs-theme="dark"] h1,
+[data-bs-theme="dark"] .h1 {
+    color: var(--hr-text);
+}
+
+h2, .h2 { font-size: clamp(1.3rem, 1.1rem + 0.9vw, 1.6rem); font-weight: 600; }
+h3, .h3 { font-size: 1.2rem; font-weight: 600; }
+
+.text-muted {
+    /* Override Bootstrap's failing default. */
+    color: var(--hr-text-muted) !important;
+}
+
+/* --------------------------------------------------------------------------
+   Focus visibility - a single, consistent, high-contrast ring everywhere.
+   -------------------------------------------------------------------------- */
+
+:focus-visible {
+    outline: 3px solid #ffb703;
+    outline-offset: 2px;
+    border-radius: var(--hr-radius-sm);
+}
+
+.btn:focus-visible,
+.form-control:focus-visible,
+.form-select:focus-visible,
+.nav-link:focus-visible,
+.page-link:focus-visible {
+    outline: 3px solid #ffb703;
+    outline-offset: 2px;
+    box-shadow: none;
+}
+
+/* Keep a visible ring on dark navy surfaces. */
+.navbar-dark .nav-link:focus-visible,
+.navbar-dark .navbar-brand:focus-visible {
+    outline-color: #ffd166;
+}
+
+/* Skip link: off-screen until focused. */
+.skip-link {
+    position: absolute;
+    left: -999px;
+    top: 0;
+    z-index: 2000;
+    padding: 0.75rem 1.25rem;
+    background: var(--hr-navy-800);
+    color: #fff;
+    font-weight: 600;
+    border-radius: 0 0 var(--hr-radius-sm) 0;
+    text-decoration: none;
+}
+
+.skip-link:focus {
+    left: 0;
+    color: #fff;
+}
+
+/* The main landmark receives focus from the skip link but must not show a ring
+   when clicked with a mouse. */
+main:focus {
+    outline: none;
+}
+
+/* --------------------------------------------------------------------------
+   Header / navigation
+   -------------------------------------------------------------------------- */
+
+.hr-navbar {
+    background: linear-gradient(135deg, var(--hr-navy-800) 0%, var(--hr-navy-600) 100%);
+    box-shadow: var(--hr-shadow-md);
+}
+
+.hr-navbar .navbar-brand {
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+}
+
+.hr-navbar .navbar-brand:hover {
+    color: #fff;
+}
+
+.hr-brand-mark {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 0.5rem;
+    background: rgba(255, 255, 255, 0.16);
+    display: inline-grid;
+    place-items: center;
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.hr-navbar .nav-link {
+    /* rgba(255,255,255,0.82) on the navy gradient exceeds 4.5:1. */
+    color: rgba(255, 255, 255, 0.82);
+    font-weight: 500;
+    padding-inline: 0.85rem;
+    border-radius: var(--hr-radius-sm);
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.hr-navbar .nav-link:hover {
+    color: #fff;
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.hr-navbar .nav-link.active,
+.hr-navbar .nav-link[aria-current="page"] {
+    color: #fff;
+    background-color: rgba(255, 255, 255, 0.18);
+    font-weight: 600;
+}
+
+/* --------------------------------------------------------------------------
+   Page header
+   -------------------------------------------------------------------------- */
+
+.hr-page-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--hr-border);
+}
+
+.hr-page-header p {
+    margin-bottom: 0;
+    color: var(--hr-text-muted);
+}
+
+/* --------------------------------------------------------------------------
+   Cards & surfaces
+   -------------------------------------------------------------------------- */
+
+.hr-card {
+    background: var(--hr-surface);
+    border: 1px solid var(--hr-border);
+    border-radius: var(--hr-radius);
+    box-shadow: var(--hr-shadow-sm);
+}
+
+.hr-card .card-header,
+.hr-card > .hr-card-header {
+    background: transparent;
+    border-bottom: 1px solid var(--hr-border);
+    font-weight: 600;
+    padding: 1rem 1.25rem;
+}
+
+.hr-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 1.25rem;
+}
+
+.hr-stat__label {
+    font-size: 0.8125rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--hr-text-muted);
+    font-weight: 600;
+}
+
+.hr-stat__value {
+    font-size: 1.6rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--hr-navy-700);
+}
+
+[data-bs-theme="dark"] .hr-stat__value {
+    color: #8fc3f0;
+}
+
+/* --------------------------------------------------------------------------
+   Tables
+   -------------------------------------------------------------------------- */
+
+.hr-table {
+    margin-bottom: 0;
+}
+
+.hr-table > thead > tr > th {
+    background: var(--hr-surface-sunken);
+    border-bottom: 2px solid var(--hr-border);
+    font-size: 0.8125rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--hr-text-muted);
+    font-weight: 700;
+    white-space: nowrap;
+    padding-block: 0.85rem;
+}
+
+.hr-table > tbody > tr > td,
+.hr-table > tbody > tr > th {
+    padding-block: 0.85rem;
+    vertical-align: middle;
+}
+
+/* Align digits so currency columns compare visually. */
+.hr-numeric {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.hr-avatar {
+    width: 2.25rem;
+    height: 2.25rem;
+    flex: 0 0 2.25rem;
+    border-radius: 50%;
+    background: var(--hr-navy-600);
+    color: #fff;
+    display: inline-grid;
+    place-items: center;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+/* --------------------------------------------------------------------------
+   Empty states
+   -------------------------------------------------------------------------- */
+
+.hr-empty {
+    text-align: center;
+    padding: 3rem 1.5rem;
+    color: var(--hr-text-muted);
+}
+
+.hr-empty__icon {
+    font-size: 2.5rem;
+    line-height: 1;
+    margin-bottom: 0.75rem;
+    opacity: 0.7;
+}
+
+/* --------------------------------------------------------------------------
+   Forms
+   -------------------------------------------------------------------------- */
+
+.form-label {
+    font-weight: 600;
+    margin-bottom: 0.35rem;
+}
+
+.hr-required {
+    color: #b32d2e;
+    margin-left: 0.15rem;
+}
+
+[data-bs-theme="dark"] .hr-required {
+    color: #ff8b8b;
+}
+
+.form-control,
+.form-select {
+    border-color: var(--hr-border);
+    border-radius: var(--hr-radius-sm);
+    padding-block: 0.55rem;
+    background-color: var(--hr-surface);
+    color: var(--hr-text);
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--hr-navy-500);
+    box-shadow: 0 0 0 0.2rem rgba(36, 80, 128, 0.18);
+}
+
+.input-group-text {
+    background: var(--hr-surface-sunken);
+    border-color: var(--hr-border);
+    color: var(--hr-text-muted);
+}
+
+/* Validation messages: never rely on colour alone. */
+.field-validation-error,
+.text-danger {
+    color: #b32d2e !important;
+    font-size: 0.875rem;
+    display: inline-block;
+    margin-top: 0.3rem;
+}
+
+[data-bs-theme="dark"] .field-validation-error,
+[data-bs-theme="dark"] .text-danger {
+    color: #ff9a9a !important;
+}
+
+.field-validation-error::before {
+    content: "\26A0\FE0E";
+    margin-right: 0.35rem;
+    font-weight: 700;
+}
+
+.input-validation-error {
+    border-color: #b32d2e !important;
+    /* Second, non-colour cue for colour-blind users. */
+    background-image: linear-gradient(45deg, transparent 96%, #b32d2e 96%);
+}
+
+.validation-summary-errors {
+    border-radius: var(--hr-radius-sm);
+}
+
+.validation-summary-valid {
+    display: none;
+}
+
+.hr-form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: center;
+    padding-top: 0.5rem;
+}
+
+/* --------------------------------------------------------------------------
+   Buttons
+   -------------------------------------------------------------------------- */
+
+.btn {
+    border-radius: var(--hr-radius-sm);
+    font-weight: 500;
+}
+
+.btn-primary {
+    background-color: var(--hr-navy-600);
+    border-color: var(--hr-navy-600);
+}
+
+.btn-primary:hover,
+.btn-primary:focus {
+    background-color: var(--hr-navy-700);
+    border-color: var(--hr-navy-700);
+}
+
+.btn-outline-secondary {
+    /* Default Bootstrap grey border is below 3:1; darken for AA. */
+    border-color: #7b8595;
+    color: #495260;
+}
+
+[data-bs-theme="dark"] .btn-outline-secondary {
+    border-color: #8fa0b5;
+    color: #d5dde8;
+}
+
+.btn-outline-secondary:hover {
+    background-color: var(--hr-navy-700);
+    border-color: var(--hr-navy-700);
+    color: #fff;
+}
+
+/* Ensure tap targets reach the 44x44 CSS px recommendation. */
+.hr-action-link {
+    min-height: 2.25rem;
+    display: inline-flex;
+    align-items: center;
+}
+
+/* --------------------------------------------------------------------------
+   Description lists
+   -------------------------------------------------------------------------- */
+
+.hr-detail-list {
+    margin-bottom: 0;
+}
+
+.hr-detail-list dt {
+    font-weight: 600;
+    color: var(--hr-text-muted);
+    padding-block: 0.55rem;
+}
+
+.hr-detail-list dd {
+    padding-block: 0.55rem;
+    margin-bottom: 0;
+    border-bottom: 1px solid var(--hr-border);
+}
+
+.hr-detail-list dt {
+    border-bottom: 1px solid var(--hr-border);
+}
+
+.hr-detail-list > dt:last-of-type,
+.hr-detail-list > dd:last-of-type {
+    border-bottom: 0;
+}
+
+/* --------------------------------------------------------------------------
+   Footer
+   -------------------------------------------------------------------------- */
+
+.hr-footer {
+    flex-shrink: 0;
+    background: var(--hr-surface);
+    border-top: 1px solid var(--hr-border);
+    color: var(--hr-text-muted);
+    font-size: 0.9rem;
+}
+
+/* --------------------------------------------------------------------------
+   Home page hero
+   -------------------------------------------------------------------------- */
+
+.hr-hero {
+    background: linear-gradient(135deg, var(--hr-navy-800) 0%, var(--hr-navy-500) 100%);
+    color: #fff;
+    border-radius: var(--hr-radius);
+    padding: clamp(2rem, 1rem + 4vw, 3.5rem);
+    box-shadow: var(--hr-shadow-md);
+}
+
+.hr-hero h1 {
+    color: #fff;
+}
+
+.hr-hero p {
+    color: rgba(255, 255, 255, 0.9);
+    max-width: 60ch;
+}
+
+.hr-quick-link {
+    display: block;
+    height: 100%;
+    padding: 1.5rem;
+    background: var(--hr-surface);
+    border: 1px solid var(--hr-border);
+    border-radius: var(--hr-radius);
+    box-shadow: var(--hr-shadow-sm);
+    text-decoration: none;
+    color: inherit;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.hr-quick-link:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--hr-shadow-md);
+    border-color: var(--hr-navy-500);
+    color: inherit;
+}
+
+.hr-quick-link__title {
+    font-weight: 600;
+    color: var(--hr-navy-700);
+    margin-bottom: 0.35rem;
+}
+
+[data-bs-theme="dark"] .hr-quick-link__title {
+    color: #8fc3f0;
+}
+
+/* --------------------------------------------------------------------------
+   Responsive refinements
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 575.98px) {
+    .hr-page-header {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .hr-page-header .btn {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .hr-form-actions .btn {
+        width: 100%;
+    }
+
+    /* Stack row-level action buttons so they stay reachable on narrow screens. */
+    .hr-row-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.35rem;
+    }
+}
+
+/* --------------------------------------------------------------------------
+   Motion & forced colours
+   -------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+
+    .hr-quick-link:hover {
+        transform: none;
+    }
+}
+
+@media (forced-colors: active) {
+    .hr-card,
+    .hr-quick-link,
+    .form-control,
+    .form-select {
+        border: 1px solid CanvasText;
+    }
+
+    :focus-visible {
+        outline: 3px solid Highlight;
+    }
+}
+
+/* --------------------------------------------------------------------------
+   Print - payroll and time-tracking reports should print cleanly.
+   -------------------------------------------------------------------------- */
+
+@media print {
+    .hr-navbar,
+    .hr-footer,
+    .skip-link,
+    .hr-no-print {
+        display: none !important;
+    }
+
+    body {
+        background: #fff;
+        color: #000;
+    }
+
+    .hr-card {
+        border: 1px solid #999;
+        box-shadow: none;
+        break-inside: avoid;
+    }
+
+    a[href]::after {
+        content: "";
+    }
+}

@@ -2,38 +2,81 @@
 @model HRManagement.Pages.Employees.IndexModel
 @{
     ViewData["Title"] = "Employees";
+    var employeeCount = Model.Employees?.Count ?? 0;
 }
 
-<h1>Employees</h1>
+<div class="hr-page-header">
+    <div>
+        <h1 class="mb-1">Employees</h1>
+        <p>@employeeCount @(employeeCount == 1 ? "person" : "people") on record</p>
+    </div>
+    <a class="btn btn-primary" asp-page="Create">
+        <span aria-hidden="true">&plus;</span>
+        New employee
+    </a>
+</div>
 
-<p>
-    <a asp-page="Create">Create New</a>
-</p>
+@if (employeeCount == 0)
+{
+    <div class="hr-card">
+        <div class="hr-empty">
+            <div class="hr-empty__icon" aria-hidden="true">&#128100;</div>
+            <h2 class="h5">No employees yet</h2>
+            <p class="mb-3">Add your first team member to get started.</p>
+            <a class="btn btn-primary" asp-page="Create">Create employee</a>
+        </div>
+    </div>
+}
+else
+{
+    <div class="hr-card">
+        <div class="table-responsive">
+            <table class="table hr-table table-hover align-middle">
+                <caption class="visually-hidden">
+                    List of employees showing name, position and salary, with actions for each row.
+                </caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Name</th>
+                        <th scope="col">Position</th>
+                        <th scope="col" class="hr-numeric">Salary</th>
+                        <th scope="col" class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var employee in Model.Employees)
+                    {
+                        var fullName = $"{employee.FirstName} {employee.LastName}";
+                        var initials = string.Concat(
+                            employee.FirstName.Length > 0 ? employee.FirstName[..1] : string.Empty,
+                            employee.LastName.Length > 0 ? employee.LastName[..1] : string.Empty);
 
-<table class="table">
-    <thead>
-        <tr>
-            <th>First Name</th>
-            <th>Last Name</th>
-            <th>Position</th>
-            <th>Salary</th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var employee in Model.Employees)
-        {
-            <tr>
-                <td>@employee.FirstName</td>
-                <td>@employee.LastName</td>
-                <td>@employee.Position</td>
-                <td>@employee.Salary</td>
-                <td>
-                    <a asp-page="Edit" asp-route-id="@employee.Id">Edit</a> |
-                    <a asp-page="Details" asp-route-id="@employee.Id">Details</a> |
-                    <a asp-page="Delete" asp-route-id="@employee.Id">Delete</a>
-                </td>
-            </tr>
-        }
-    </tbody>
-</table>
+                        <tr>
+                            <th scope="row" class="fw-normal">
+                                <span class="d-flex align-items-center gap-2">
+                                    <span class="hr-avatar" aria-hidden="true">@initials</span>
+                                    <span>@fullName</span>
+                                </span>
+                            </th>
+                            <td>@employee.Position</td>
+                            <td class="hr-numeric">@employee.Salary.ToString("C")</td>
+                            <td>
+                                <span class="hr-row-actions d-flex justify-content-end gap-1">
+                                    <a class="btn btn-sm btn-outline-secondary hr-action-link"
+                                       asp-page="Details" asp-route-id="@employee.Id"
+                                       aria-label="View details for @fullName">Details</a>
+                                    <a class="btn btn-sm btn-outline-secondary hr-action-link"
+                                       asp-page="Edit" asp-route-id="@employee.Id"
+                                       aria-label="Edit @fullName">Edit</a>
+                                    <a class="btn btn-sm btn-outline-danger hr-action-link"
+                                       asp-page="Delete" asp-route-id="@employee.Id"
+                                       aria-label="Delete @fullName">Delete</a>
+                                </span>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using HRManagement.Services;
 using System.Collections.Generic;
 
 namespace HRManagement.Pages.Reports
@@ -7,15 +6,13 @@ namespace HRManagement.Pages.Reports
     public class TimeTrackingModel : PageModel
     {
         private readonly TimeTrackingService _timeTrackingService;
-        private readonly EmployeeService _employeeService;
 
-        public TimeTrackingModel(TimeTrackingService timeTrackingService, EmployeeService employeeService)
+        public TimeTrackingModel(TimeTrackingService timeTrackingService)
         {
             _timeTrackingService = timeTrackingService;
-            _employeeService = employeeService;
         }
 
-        public List<TimeEntry> TimeEntries { get; set; }
+        public List<TimeEntry>? TimeEntries { get; set; }
         public int? EmployeeId { get; set; }
 
         public void OnGet(int? employeeId)
@@ -23,7 +20,7 @@ namespace HRManagement.Pages.Reports
             EmployeeId = employeeId;
             if (employeeId.HasValue)
             {
-                TimeEntries = _timeTrackingService.GetTimeEntries(employeeId.Value).ToList();
+                TimeEntries = _timeTrackingService.GetTimeEntries(employeeId.Value);
             }
         }
     }

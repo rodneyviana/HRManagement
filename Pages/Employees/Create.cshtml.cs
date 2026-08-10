@@ -14,7 +14,7 @@ namespace HRManagement.Pages.Employees
         }
 
         [BindProperty]
-        public Employee Employee { get; set; }
+        public Employee Employee { get; set; } = new Employee();
 
         public IActionResult OnPost()
         {

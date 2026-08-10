@@ -1,0 +1,23 @@
+flowchart TD
+    DI["ASP.NET Core DI<br/>Program.cs"]
+    ES["EmployeeService<br/>Singleton"]
+    PS["PayrollService<br/>Singleton"]
+    TS["TimeTrackingService<br/>Singleton"]
+    EmployeePages[Employee page models]
+    PayrollPage[PayrollModel]
+    TimePage[TimeTrackingModel]
+    EmployeeApi[EmployeeController]
+    ReportApi[ReportController]
+
+    DI --> ES
+    DI --> PS
+    DI --> TS
+    ES --> EmployeePages
+    ES --> PayrollPage
+    ES --> TimePage
+    ES --> EmployeeApi
+    ES --> ReportApi
+    PS --> PayrollPage
+    PS --> ReportApi
+    TS --> TimePage
+    TS --> ReportApi
