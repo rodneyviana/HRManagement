@@ -1,5 +1,28 @@
 # Changes
 
+## lab-3-final
+
+This version makes the attribute-routed API controllers reachable and adds regression coverage for the routing configuration.
+
+Files added:
+
+- HRManagement.UnitTests/ReportEndpointRoutingTests.cs — MSTest integration tests that assert the `ReportController` endpoints are present in the routing table and that the app still serves its Razor Pages.
+
+Files modified:
+
+- Program.cs — added `app.MapControllers()` after `app.MapRazorPages()`, and appended `public partial class Program { }` so the test host can use `WebApplicationFactory<Program>`.
+- HRManagement.UnitTests/HRManagement.UnitTests.csproj — added the `Microsoft.AspNetCore.Mvc.Testing` package.
+- changes.md — this entry.
+
+Notes:
+
+- `Program.cs` called `builder.Services.AddControllers()` but never called `app.MapControllers()`, so no controller endpoints were added to the routing table and every `api/...` route returned 404. `Controllers/ReportController.cs` is fully attribute-routed (`[Route("api/[controller]")]`), so the single `MapControllers()` call is sufficient — no route template or DI changes were needed.
+- `Controllers/EmployeeController.cs` also becomes reachable, because `MapControllers()` maps every attribute-routed controller. This is expected.
+- The tests deliberately avoid asserting `200 OK`. `EmployeeService` loads `Data/employees.json` relative to the current directory and falls back to an empty list when the file is missing, so under the test host a request for a valid employee can legitimately return `404` — indistinguishable from the unmapped-route defect. Two data-independent assertions are used instead: an `EndpointDataSource` check that the route pattern is registered, and a request with a non-numeric id that must return `400` from `[ApiController]` model binding, which is only reachable once the endpoint has matched.
+- Fail-first verified: with `app.MapControllers()` commented out, the three reachability tests failed with 404 while both Razor Pages tests continued to pass, confirming the tests isolate this specific defect.
+- `Microsoft.AspNetCore.Mvc.Testing` is pinned to `9.0.0` rather than the latest `10.0.10`, which targets .NET 10, because the projects target `net9.0`.
+- The solution builds cleanly and all 32 tests pass (`Failed: 0, Passed: 32, Skipped: 0`), covering the 27 pre-existing tests plus 5 new cases.
+
 ## lab-2-final
 
 This version adds unit testing to the solution along with test documentation.
