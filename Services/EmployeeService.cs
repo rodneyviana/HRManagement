@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Linq;
 using Newtonsoft.Json;
@@ -8,7 +9,7 @@ namespace HRManagement.Services
     public class EmployeeService
     {
         private List<Employee> employees;
-        private readonly TimeTrackingService timeTrackingService;
+        private readonly TimeTrackingService? timeTrackingService;
 
         public EmployeeService()
         {
@@ -22,13 +23,14 @@ namespace HRManagement.Services
             LoadEmployeesFromFile();
         }
 
+        [MemberNotNull(nameof(employees))]
         private void LoadEmployeesFromFile()
         {
             string filePath = Path.Combine(Directory.GetCurrentDirectory(), "Data", "employees.json");
             if (File.Exists(filePath))
             {
                 string json = File.ReadAllText(filePath);
-                employees = JsonConvert.DeserializeObject<List<Employee>>(json);
+                employees = JsonConvert.DeserializeObject<List<Employee>>(json) ?? new List<Employee>();
             }
             else
             {
@@ -39,8 +41,8 @@ namespace HRManagement.Services
         private void SaveEmployeesToFile()
         {
             string filePath = Path.Combine(Directory.GetCurrentDirectory(), "Data", "employees.json");
-            string directory = Path.GetDirectoryName(filePath);
-            if (!Directory.Exists(directory))
+            string? directory = Path.GetDirectoryName(filePath);
+            if (!string.IsNullOrEmpty(directory) && !Directory.Exists(directory))
             {
                 Directory.CreateDirectory(directory);
             }
@@ -53,7 +55,7 @@ namespace HRManagement.Services
             return employees;
         }
 
-        public Employee GetEmployee(int id)
+        public Employee? GetEmployee(int id)
         {
             return employees.FirstOrDefault(e => e.Id == id);
         }

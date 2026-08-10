@@ -15,9 +15,9 @@ namespace HRManagement.Pages.Reports
             _employeeService = employeeService;
         }
 
-        public Payroll Payroll { get; set; }
+        public Payroll? Payroll { get; set; }
         public int? EmployeeId { get; set; }
-        public List<Employee> Employees { get; set; }  //add this property
+        public List<Employee> Employees { get; set; } = new();  //add this property
 
         public void OnGet(int? employeeId)
         {

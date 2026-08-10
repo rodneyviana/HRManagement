@@ -15,7 +15,7 @@ namespace HRManagement.Pages.Reports
             _employeeService = employeeService;
         }
 
-        public List<TimeEntry> TimeEntries { get; set; }
+        public List<TimeEntry>? TimeEntries { get; set; }
         public int? EmployeeId { get; set; }
 
         public void OnGet(int? employeeId)

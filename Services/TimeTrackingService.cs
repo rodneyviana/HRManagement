@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using Newtonsoft.Json;
 
@@ -11,13 +12,14 @@ public class TimeTrackingService
         LoadTimeEntriesFromFile();
     }
 
+    [MemberNotNull(nameof(timeEntries))]
     private void LoadTimeEntriesFromFile()
     {
         string filePath = Path.Combine(Directory.GetCurrentDirectory(), "Data", "timeEntries.json");
         if (File.Exists(filePath))
         {
             string json = File.ReadAllText(filePath);
-            timeEntries = JsonConvert.DeserializeObject<List<TimeEntry>>(json);
+            timeEntries = JsonConvert.DeserializeObject<List<TimeEntry>>(json) ?? new List<TimeEntry>();
         }
         else
         {
@@ -43,8 +45,8 @@ public class TimeTrackingService
     private void SaveTimeEntriesToFile()
     {
         string filePath = Path.Combine(Directory.GetCurrentDirectory(), "Data", "timeEntries.json");
-        string directory = Path.GetDirectoryName(filePath);
-        if (!Directory.Exists(directory))
+        string? directory = Path.GetDirectoryName(filePath);
+        if (!string.IsNullOrEmpty(directory) && !Directory.Exists(directory))
         {
             Directory.CreateDirectory(directory);
         }

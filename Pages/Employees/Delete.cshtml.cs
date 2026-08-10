@@ -14,15 +14,17 @@ namespace HRManagement.Pages.Employees
         }
 
         [BindProperty]
-        public Employee Employee { get; set; }
+        public Employee Employee { get; set; } = new();
 
         public IActionResult OnGet(int id)
         {
-            Employee = _employeeService.GetEmployee(id);
-            if (Employee == null)
+            var employee = _employeeService.GetEmployee(id);
+            if (employee == null)
             {
                 return NotFound();
             }
+
+            Employee = employee;
             return Page();
         }
 
