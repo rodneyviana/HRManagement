@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.IO;
 using Newtonsoft.Json;
 
@@ -34,6 +34,11 @@ public class TimeTrackingService
     private void SaveTimeEntriesToFile()
     {
         string filePath = Path.Combine(Directory.GetCurrentDirectory(), "Data", "timeEntries.json");
+        string directory = Path.GetDirectoryName(filePath);
+        if (!Directory.Exists(directory))
+        {
+            Directory.CreateDirectory(directory);
+        }
         string json = JsonConvert.SerializeObject(timeEntries, Formatting.Indented);
         File.WriteAllText(filePath, json);
     }

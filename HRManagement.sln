@@ -1,8 +1,10 @@
 Microsoft Visual Studio Solution File, Format Version 12.00
-# Visual Studio Version 17
-VisualStudioVersion = 17.5.2.0
+# Visual Studio Version 18
+VisualStudioVersion = 18.8.12023.21 stable
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HRManagement", "HRManagement.csproj", "{38814583-2ECE-87CD-AFAA-83713313C6D6}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HRManagement.UnitTests", "..\HRManagement.UnitTests\HRManagement.UnitTests.csproj", "{C39AB25B-CB86-4FFE-8088-68AC8FE2C64E}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -14,6 +16,10 @@ Global
 		{38814583-2ECE-87CD-AFAA-83713313C6D6}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{38814583-2ECE-87CD-AFAA-83713313C6D6}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{38814583-2ECE-87CD-AFAA-83713313C6D6}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C39AB25B-CB86-4FFE-8088-68AC8FE2C64E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C39AB25B-CB86-4FFE-8088-68AC8FE2C64E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C39AB25B-CB86-4FFE-8088-68AC8FE2C64E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C39AB25B-CB86-4FFE-8088-68AC8FE2C64E}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

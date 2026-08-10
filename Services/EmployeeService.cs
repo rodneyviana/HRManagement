@@ -31,6 +31,11 @@ namespace HRManagement.Services
         private void SaveEmployeesToFile()
         {
             string filePath = Path.Combine(Directory.GetCurrentDirectory(), "Data", "employees.json");
+            string directory = Path.GetDirectoryName(filePath);
+            if (!Directory.Exists(directory))
+            {
+                Directory.CreateDirectory(directory);
+            }
             string json = JsonConvert.SerializeObject(employees, Formatting.Indented);
             File.WriteAllText(filePath, json);
         }

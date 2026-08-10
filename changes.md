@@ -1,4 +1,34 @@
-# Changes in this version
+# Changes
+
+## lab-2-final
+
+This version adds unit testing to the solution along with test documentation.
+
+Files added:
+
+- TESTS.md — testing guide covering purpose and scope, prerequisites, test-project structure, unit vs. integration categories, how to run all and targeted tests, test-data setup and cleanup, regression-test conventions, coverage and known gaps, and troubleshooting.
+- HRManagement.UnitTests/ — new MSTest project with tests for `EmployeeService` and the `Payroll`, `TimeTracking`, `Edit`, and `Delete` page models.
+- .github/copilot-instructions.md — repository Copilot instructions defining the lab branch and changelog conventions (replaces the former root-level `.copilot-instructions.md`).
+
+Files modified:
+
+- HRManagement.sln — added the `HRManagement.UnitTests` project.
+- HRManagement.csproj — build/test-related adjustments.
+- Properties/launchSettings.json — profile adjustments.
+- Services/EmployeeService.cs — minor adjustments to support testability.
+- Services/TimeTrackingService.cs — minor adjustments to support testability.
+- changes.md — this entry.
+
+Files removed:
+
+- .copilot-instructions.md — superseded by `.github/copilot-instructions.md`.
+
+Notes:
+
+- Test Explorer currently reports 27 tests, with `DeleteEmployee_Existing_RemovesAndSavesToFile` skipped.
+- Known gaps are documented in `TESTS.md`, notably employee ID-generation collisions after deletes, payroll calculation edge cases, malformed JSON handling, and time-entry validation.
+
+## lab-1-final
 
 This version adds a documentation package under `docs/` with architecture narratives and Mermaid diagrams. Files added:
 
