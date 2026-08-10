@@ -7,6 +7,9 @@ public class TimeTrackingService
 {
     private List<TimeEntry> timeEntries;
 
+    private static string GetFilePath() =>
+        Path.Combine(Directory.GetCurrentDirectory(), "Data", "timeEntries.json");
+
     public TimeTrackingService()
     {
         LoadTimeEntriesFromFile();
@@ -15,7 +18,7 @@ public class TimeTrackingService
     [MemberNotNull(nameof(timeEntries))]
     private void LoadTimeEntriesFromFile()
     {
-        string filePath = Path.Combine(Directory.GetCurrentDirectory(), "Data", "timeEntries.json");
+        string filePath = GetFilePath();
         if (File.Exists(filePath))
         {
             string json = File.ReadAllText(filePath);
@@ -44,7 +47,7 @@ public class TimeTrackingService
 
     private void SaveTimeEntriesToFile()
     {
-        string filePath = Path.Combine(Directory.GetCurrentDirectory(), "Data", "timeEntries.json");
+        string filePath = GetFilePath();
         string? directory = Path.GetDirectoryName(filePath);
         if (!string.IsNullOrEmpty(directory) && !Directory.Exists(directory))
         {
@@ -56,19 +59,6 @@ public class TimeTrackingService
 
     public IEnumerable<TimeEntry> GetTimeEntries(int employeeId)
     {
-        List<TimeEntry> result = new List<TimeEntry>();
-        foreach (var entry in timeEntries)
-        {
-            if (entry.EmployeeId == employeeId)
-            {
-                result.Add(entry);
-            }
-        }
-        List<TimeEntry> finalResult = new List<TimeEntry>();
-        foreach (var entry in result)
-        {
-            finalResult.Add(entry);
-        }
-        return finalResult;
+        return timeEntries.Where(entry => entry.EmployeeId == employeeId).ToList();
     }
 }
