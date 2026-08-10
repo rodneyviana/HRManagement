@@ -25,7 +25,11 @@ Files removed:
 
 Notes:
 
-- Test Explorer currently reports 27 tests, with `DeleteEmployee_Existing_RemovesAndSavesToFile` skipped.
+- The solution builds cleanly and all 27 tests pass (`Failed: 0, Passed: 27, Skipped: 0`).
+- `HRManagement.sln` now references the test project at the in-repository path `HRManagement.UnitTests\HRManagement.UnitTests.csproj` (previously it pointed outside the repository).
+- `HRManagement.csproj` excludes `HRManagement.UnitTests\**` from its compile/content globs.
+- `HRManagement.UnitTests.csproj` adds `Microsoft.NET.Test.Sdk` and `IsTestProject`, without which the test host could not resolve dependencies.
+- Fixed reversed `Assert.Contains`/`Assert.DoesNotContain` argument order in `DeleteEmployee_Existing_RemovesAndSavesToFile`.
 - Known gaps are documented in `TESTS.md`, notably employee ID-generation collisions after deletes, payroll calculation edge cases, malformed JSON handling, and time-entry validation.
 
 ## lab-1-final

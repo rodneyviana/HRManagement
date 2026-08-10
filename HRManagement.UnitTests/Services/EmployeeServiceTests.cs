@@ -342,8 +342,8 @@ namespace HRManagement.UnitTests
 
                 // file should be updated and not contain the deleted employee's first name
                 string json = File.ReadAllText(Path.Combine(Directory.GetCurrentDirectory(), "Data", "employees.json"));
-                Assert.DoesNotContain(json, "DeleteMe");
-                Assert.Contains(json, "Stay");
+                Assert.DoesNotContain("DeleteMe", json);
+                Assert.Contains("Stay", json);
             }
             finally
             {

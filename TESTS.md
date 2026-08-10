@@ -80,6 +80,7 @@ Example pattern (pseudocode):
 - For flaky tests: mark with `[Ignore]` only after documenting the root cause and creating a ticket to fix.
 
 ## Current coverage and known gaps
+- Current status: 27 tests, all passing (`Failed: 0, Passed: 27, Skipped: 0`).
 - Automated coverage is not recorded here. Use a coverage tool (coverlet, Visual Studio code coverage, or Azure Pipelines coverage tasks) to measure exact percentages.
 
 Known behavioral gaps (recommended to add tests):
@@ -93,6 +94,8 @@ Known behavioral gaps (recommended to add tests):
 - File I/O failures: confirm that tests are running with permissions to create/delete temp directories. Use per-test temp dirs to avoid permission/service conflicts.
 - Flaky tests that interact with the same Data/ files: isolate tests by using unique temp directories and ensure cleanup.
 - Skipped tests: inspect `[Ignore]`/`[Skip]` attributes or test initialization logic that short-circuits. Re-enable only after fixing the underlying cause.
+- Tests do not run / no assemblies resolve: the test project requires the `Microsoft.NET.Test.Sdk` package. Without it, package dependencies are not resolvable by the test host and the run silently produces no results.
+- Web project fails to compile with test attribute errors: the `HRManagement.UnitTests` folder lives under the web project root, so `HRManagement.csproj` must exclude it via `Compile/Content/EmbeddedResource/None Remove="HRManagement.UnitTests\**"`.
 
 ## CI recommendations
 - Run `dotnet test` on each PR with `--no-restore --no-build` if the build step runs earlier in the pipeline; otherwise run full `dotnet test`.

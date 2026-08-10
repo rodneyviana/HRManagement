@@ -4,7 +4,7 @@ VisualStudioVersion = 18.8.12023.21 stable
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HRManagement", "HRManagement.csproj", "{38814583-2ECE-87CD-AFAA-83713313C6D6}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HRManagement.UnitTests", "..\HRManagement.UnitTests\HRManagement.UnitTests.csproj", "{C39AB25B-CB86-4FFE-8088-68AC8FE2C64E}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HRManagement.UnitTests", "HRManagement.UnitTests\HRManagement.UnitTests.csproj", "{C39AB25B-CB86-4FFE-8088-68AC8FE2C64E}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
